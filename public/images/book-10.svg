@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sea10" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd24a"/>
+      <stop offset="48%" stop-color="#ff9955"/>
+      <stop offset="100%" stop-color="#1592a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sea10)"/>
+  <circle cx="300" cy="370" r="140" fill="#fff4be"/>
+  <!-- Sea horizon waves -->
+  <path d="M0 545 Q150 515 300 545 T600 545 L600 900 L0 900 Z" fill="#1592a8"/>
+  <path d="M0 610 Q150 582 300 610 T600 610 L600 900 L0 900 Z" fill="#0d6e82"/>
+  <!-- Tilted stamped postcard -->
+  <g transform="translate(300 500) rotate(-7)">
+    <rect x="-175" y="-110" width="350" height="220" rx="16" fill="#fffdf6" stroke="#14264e" stroke-width="6"/>
+    <line x1="8" y1="-82" x2="8" y2="82" stroke="#14264e" stroke-opacity="0.22" stroke-width="4" stroke-dasharray="6 6"/>
+    <rect x="86" y="-84" width="60" height="72" rx="6" fill="#ff008c" stroke="#14264e" stroke-width="4"/>
+    <circle cx="116" cy="-48" r="16" fill="#ffd24a"/>
+    <path d="M-140 -52 L-22 -52 M-140 -16 L-36 -16 M-140 20 L-44 20 M38 22 L144 22 M38 56 L128 56" stroke="#14264e" stroke-width="5" stroke-linecap="round" stroke-opacity="0.72"/>
+  </g>
+</svg>

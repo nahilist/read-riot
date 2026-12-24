@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <rect width="600" height="480" fill="#5da64f" />
+  <ellipse cx="300" cy="400" rx="250" ry="70" fill="#468c3a" opacity="0.55" />
+  <g stroke="#2a6121" stroke-width="4" stroke-linecap="round">
+    <path d="M90 120 l8 -18 M102 124 l12 -14 M490 95 l-8 -20 M504 102 l10 -16 M85 390 l-10 -22 M525 360 l8 -24" />
+  </g>
+  <g transform="translate(300 250) rotate(-7)">
+    <!-- Tote Straps -->
+    <path d="M-85 -130 C-95 -235 85 -235 75 -130" fill="none" stroke="#f5efe0" stroke-width="26" stroke-linecap="round" />
+    <path d="M-85 -130 C-95 -235 85 -235 75 -130" fill="none" stroke="#111" stroke-width="3" />
+    <!-- Tote Body -->
+    <rect x="-150" y="-130" width="300" height="300" rx="18" fill="#faf5e8" stroke="#111" stroke-width="4" />
+    <!-- Grid of Read Riot Badges -->
+    <g>
+      <circle cx="-90" cy="-70" r="24" fill="#ff008c" /><circle cx="-30" cy="-70" r="24" fill="#1639c9" /><circle cx="30" cy="-70" r="24" fill="#ffd24a" /><circle cx="90" cy="-70" r="24" fill="#1ce8ed" />
+      <circle cx="-90" cy="-10" r="24" fill="#9982de" /><circle cx="-30" cy="-10" r="24" fill="#fd48f2" /><circle cx="30" cy="-10" r="24" fill="#111111" /><circle cx="90" cy="-10" r="24" fill="#ee5a45" />
+      <circle cx="-90" cy="50" r="24" fill="#ffd24a" /><circle cx="-30" cy="50" r="24" fill="#8dec7e" /><circle cx="30" cy="50" r="24" fill="#153bc3" /><circle cx="90" cy="50" r="24" fill="#ff8297" />
+      <circle cx="-90" cy="110" r="24" fill="#3b308f" /><circle cx="-30" cy="110" r="24" fill="#f9a220" /><circle cx="30" cy="110" r="24" fill="#a4f6f8" /><circle cx="90" cy="110" r="24" fill="#670a2e" />
+    </g>
+    <g fill="#ffffff" font-family="Arial Black, sans-serif" font-weight="900" font-size="16" text-anchor="middle">
+      <text x="-90" y="-64">R</text><text x="-30" y="-64">R</text><text x="30" y="-64" fill="#111">R</text><text x="90" y="-64" fill="#111">R</text>
+      <text x="-90" y="-4">R</text><text x="-30" y="-4" fill="#111">R</text><text x="30" y="-4">★</text><text x="90" y="-4">R</text>
+      <text x="-90" y="56" fill="#111">R</text><text x="-30" y="56" fill="#111">R</text><text x="30" y="56">R</text><text x="90" y="56" fill="#111">♥</text>
+      <text x="-90" y="116">R</text><text x="-30" y="116" fill="#111">R</text><text x="30" y="116" fill="#111">R</text><text x="90" y="116">R</text>
+    </g>
+  </g>
+  <!-- Hardcover book beside tote -->
+  <g transform="translate(115 340) rotate(14)">
+    <rect x="-52" y="-75" width="104" height="150" rx="8" fill="#1639c9" stroke="#111" stroke-width="3.5" />
+    <circle cx="0" cy="10" r="22" fill="#ffd24a" />
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 480">
+  <rect width="600" height="480" fill="#d9eef2" />
+  <circle cx="480" cy="95" r="72" fill="#faed8f" opacity="0.7" />
+  <circle cx="115" cy="390" r="95" fill="#ffdbfd" opacity="0.65" />
+  <g transform="translate(300 260)">
+    <path d="M-85 -140 C-85 -225 85 -225 85 -140" fill="none" stroke="#faf5e8" stroke-width="26" stroke-linecap="round" />
+    <path d="M-85 -140 C-85 -225 85 -225 85 -140" fill="none" stroke="#111" stroke-width="3" />
+    <rect x="-155" y="-140" width="310" height="310" rx="18" fill="#faf5e8" stroke="#111" stroke-width="4" />
+    <!-- Hardcover book slipping into front pocket -->
+    <g transform="translate(12 -85) rotate(-5)">
+      <rect x="-78" y="-92" width="156" height="210" rx="10" fill="#8dec7e" stroke="#111" stroke-width="4" />
+      <rect x="-62" y="-76" width="124" height="72" rx="6" fill="#1639c9" />
+      <circle cx="0" cy="-40" r="20" fill="#ffd24a" />
+      <!-- Bookmark ribbon poking up -->
+      <polygon points="36,-116 58,-116 58,-75 47,-85 36,-75" fill="#ff008c" stroke="#111" stroke-width="2.5" />
+    </g>
+    <!-- Front Pocket -->
+    <rect x="-102" y="-32" width="204" height="175" rx="10" fill="#f3ecdb" stroke="#111" stroke-width="3.5" />
+    <path d="M-92 -22 H92" stroke="#bbb09a" stroke-width="2" stroke-dasharray="6 4" />
+    <text x="0" y="62" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="22" fill="#111">READ RIOT!</text>
+    <text x="0" y="88" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="13" letter-spacing="2" fill="#3b308f">BOOK POCKET</text>
+  </g>
+</svg>
