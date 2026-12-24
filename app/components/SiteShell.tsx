@@ -54,6 +54,8 @@ interface SiteContextValue {
   setBoxOpen: (v: boolean) => void;
   signInOpen: boolean;
   setSignInOpen: (v: boolean) => void;
+  mobileMenuOpen: boolean;
+  setMobileMenuOpen: (v: boolean) => void;
   boxToast: string | null;
   setBoxToast: (msg: string | null) => void;
   activeGenre: string;
@@ -383,7 +385,7 @@ export function Announcement() {
           {messages[i]}
         </motion.span>
       </AnimatePresence>
-      <button onClick={() => setAnnouncementVisible(false)} aria-label="Close announcement">
+      <button type="button" onClick={() => setAnnouncementVisible(false)} aria-label="Close announcement">
         <X size={15} />
       </button>
     </div>
@@ -397,12 +399,13 @@ export function Header() {
     setBoxOpen,
     setBoxToast,
     setSignInOpen,
+    mobileMenuOpen: open,
+    setMobileMenuOpen: setOpen,
     announcementVisible,
     pageTheme,
     navigateWithTransition,
   } = useSite();
 
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -414,7 +417,16 @@ export function Header() {
 
   useEffect(() => {
     setOpen(false);
-  }, [pathname]);
+  }, [pathname, setOpen]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, setOpen]);
 
   const navItems = [
     { label: "All Books", href: "/allbooks", activeOn: ["/allbooks", "/books"] },
@@ -443,7 +455,7 @@ export function Header() {
         announcementVisible ? "has-banner" : ""
       } ${open ? "menu-open" : ""}`}
     >
-      <div className="header-inner">
+      <div className="header-inner" aria-hidden={open || undefined}>
         <div className="header-brand">
           <Logo />
         </div>
@@ -944,11 +956,9 @@ function BookModal({
   useEffect(() => {
     const fn = (e: globalThis.KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", fn);
-    document.body.style.overflow = "hidden";
     ref.current?.focus();
     return () => {
       window.removeEventListener("keydown", fn);
-      document.body.style.overflow = "";
     };
   }, [close]);
 
@@ -1047,11 +1057,9 @@ function BoxPanel({
   useEffect(() => {
     const fn = (e: globalThis.KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", fn);
-    document.body.style.overflow = "hidden";
     ref.current?.focus();
     return () => {
       window.removeEventListener("keydown", fn);
-      document.body.style.overflow = "";
     };
   }, [close]);
 
@@ -1144,11 +1152,9 @@ function SignInModal({ close }: { close: () => void }) {
   useEffect(() => {
     const fn = (e: globalThis.KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", fn);
-    document.body.style.overflow = "hidden";
     ref.current?.focus();
     return () => {
       window.removeEventListener("keydown", fn);
-      document.body.style.overflow = "";
     };
   }, [close]);
 
@@ -1299,6 +1305,7 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [modalBook, setModalBook] = useState<Book | null>(null);
   const [boxOpen, setBoxOpen] = useState(false);
   const [signInOpen, setSignInOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [boxToast, setBoxToast] = useState<string | null>(null);
   const [activeGenre, setActiveGenre] = useState("All");
   const [announcementVisible, setAnnouncementVisible] = useState(true);
@@ -1348,6 +1355,14 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [boxToast]);
 
+  useEffect(() => {
+    const locked = Boolean(modalBook || boxOpen || signInOpen || mobileMenuOpen);
+    document.body.style.overflow = locked ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [modalBook, boxOpen, signInOpen, mobileMenuOpen]);
+
   const navigateWithTransition = useCallback(
     (href: string) => {
       const reduced =
@@ -1380,6 +1395,8 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
         setBoxOpen,
         signInOpen,
         setSignInOpen,
+        mobileMenuOpen,
+        setMobileMenuOpen,
         boxToast,
         setBoxToast,
         activeGenre,

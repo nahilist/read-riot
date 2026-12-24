@@ -444,13 +444,13 @@ export function CurvedScrollHeading({ text }: { text: string }) {
     target: ref,
     offset: ["start end", "end start"],
   });
-  const offset = useTransform(scrollYProgress, [0, 1], ["40%", "60%"]);
+  const offset = useTransform(scrollYProgress, [0, 1], ["47%", "53%"]);
 
   return (
     <div className="curved-heading-wrap" ref={ref}>
       <svg viewBox="0 0 1200 220" className="curved-heading-svg" role="heading" aria-level={2}>
         <defs>
-          <path id={pathId} d="M -80,190 Q 600,15 1280,190" fill="none" />
+          <path id={pathId} d="M 20,190 Q 600,18 1180,190" fill="none" />
         </defs>
         <text className="curved-heading-text" fill="#111111" textAnchor="middle">
           {reduced ? (
