@@ -2,14 +2,15 @@
 
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Plus, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { SoftSectionWaves } from "./EditorialArt";
+import { useEffect, useState } from "react";
+import { SoftSectionWaves, StarRatingSticker } from "./EditorialArt";
 import {
   BookCard,
   BoxShowcaseSection,
   Cover,
   SectionHeading,
   SignupSection,
+  SplitActionButton,
   usePageTheme,
   useSite,
 } from "./SiteShell";
@@ -20,6 +21,14 @@ export default function BookDetailClient({ book }: { book: Book }) {
   const { selected, toggleBook, setModalBook } = useSite();
   const [notesOpen, setNotesOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 360);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isSelected = selected.includes(book.id);
 
@@ -33,7 +42,11 @@ export default function BookDetailClient({ book }: { book: Book }) {
 
   return (
     <main>
-      <div className="sticky-add-bar" role="region" aria-label="Quick box action">
+      <div
+        className={`sticky-add-bar ${stuck ? "is-stuck" : ""}`}
+        role="region"
+        aria-label="Quick box action"
+      >
         <b>{book.title}</b>
         <button
           type="button"
@@ -53,31 +66,28 @@ export default function BookDetailClient({ book }: { book: Book }) {
       </div>
 
       <section className="book-detail-hero">
+        <SoftSectionWaves color="#f9a220" />
         <div className="book-hero-center">
-          <Link
-            href="/allbooks"
-            className="text-link"
-            style={{ justifyContent: "center", marginBottom: 18 }}
-          >
-            <ArrowLeft size={16} /> Back to All Books
-          </Link>
+          <div style={{ marginBottom: 16 }}>
+            <Link href="/allbooks" className="text-link" style={{ justifyContent: "center" }}>
+              <ArrowLeft size={16} /> Back to All Books
+            </Link>
+          </div>
+          <p className="eyebrow" style={{ justifyContent: "center" }}>
+            <Sparkles size={15} /> {book.month} · by {book.author}
+          </p>
+          <h1>{book.title}</h1>
 
-          <div className="tag-row" style={{ justifyContent: "center" }}>
+          <div className="tag-row" style={{ justifyContent: "center", marginTop: 18 }}>
             {book.genres.map((g) => {
               const c = genreColors[g] ?? { bg: "#111111", text: "#ffffff" };
               return (
                 <span key={g} style={{ backgroundColor: c.bg, color: c.text }}>
-                  {g}
+                  {c.emoji} {g}
                 </span>
               );
             })}
-            <span style={{ backgroundColor: "#111111", color: "#ffd24a" }}>{book.month}</span>
           </div>
-
-          <h1>{book.title}</h1>
-          <p className="author" style={{ fontSize: 18, margin: "4px 0 0" }}>
-            by {book.author} · ★ {book.rating} Reader rating
-          </p>
 
           <div
             className="book-detail-cover-stage"
@@ -93,13 +103,23 @@ export default function BookDetailClient({ book }: { book: Book }) {
               style={{
                 transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                 transition: "transform 0.25s var(--ease-smooth)",
+                position: "relative",
               }}
             >
               <Cover book={book} />
+              <StarRatingSticker rating={book.rating} label="Reader Rating" />
             </div>
           </div>
+
+          <div style={{ marginTop: 28, display: "flex", justifyContent: "center" }}>
+            <SplitActionButton
+              variant={isSelected ? "yellow" : "magenta"}
+              onClick={() => toggleBook(book.id)}
+            >
+              {isSelected ? "In my box" : "Add to box!"}
+            </SplitActionButton>
+          </div>
         </div>
-        <SoftSectionWaves color="#ffffff" />
       </section>
 
       <div className="book-detail-content">
@@ -190,7 +210,7 @@ export default function BookDetailClient({ book }: { book: Book }) {
             aria-expanded={notesOpen}
             onClick={() => setNotesOpen((v) => !v)}
           >
-            <span>Book notes &amp; content advisories</span>
+            <span>Book notes &amp; content guidance</span>
             <ChevronDown
               size={20}
               style={{

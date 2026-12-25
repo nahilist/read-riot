@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SoftSectionWaves } from "../components/EditorialArt";
 import {
   BoxShowcaseSection,
@@ -33,6 +33,28 @@ export default function FaqPage() {
     }))
     .filter((cat) => cat.items.length > 0);
 
+  const matchCount = visibleCategories.reduce((sum, c) => sum + c.items.length, 0);
+
+  useEffect(() => {
+    if (qNorm) return;
+    const els = faqCategories
+      .map((cat) => document.getElementById(`faq-${cat.id}`))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!els.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((e) => e.isIntersecting);
+        if (visible?.target.id) {
+          setActiveCat(visible.target.id.replace(/^faq-/, ""));
+        }
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [qNorm]);
+
   const jumpTo = (id: string) => {
     setActiveCat(id);
     document.getElementById(`faq-${id}`)?.scrollIntoView({ behavior: "smooth" });
@@ -63,7 +85,7 @@ export default function FaqPage() {
             name="faq-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search any question (e.g., shipping, tote, gifting)..."
+            placeholder="Search questions (shipping, tote, gifts)..."
           />
           {query && (
             <button
@@ -82,6 +104,12 @@ export default function FaqPage() {
             </button>
           )}
         </label>
+        {qNorm && (
+          <p className="faq-search-status" role="status">
+            Showing {matchCount} matching {matchCount === 1 ? "answer" : "answers"} across{" "}
+            {visibleCategories.length} {visibleCategories.length === 1 ? "category" : "categories"}
+          </p>
+        )}
       </div>
 
       <div className="faq-page-shell">

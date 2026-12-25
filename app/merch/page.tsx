@@ -16,9 +16,34 @@ import { faqCategories, merchFeatures } from "../data";
 
 const merchFaqs = faqCategories.find((c) => c.id === "merch")?.items ?? [];
 
+const toteGallery = [
+  {
+    src: "/images/merch-tote.jpg",
+    alt: "Read Riot limited-edition natural canvas book club tote bag",
+    label: "Front view",
+  },
+  {
+    src: "/images/merch-tote-1.svg",
+    alt: "Detail view of the zippered hidden book pocket inside the Read Riot tote",
+    label: "Secret pocket",
+  },
+  {
+    src: "/images/merch-tote-2.svg",
+    alt: "Color-block badge emblems and reinforced stitching on the canvas tote",
+    label: "Club badges",
+  },
+  {
+    src: "/images/merch-tote-3.svg",
+    alt: "Standing gusset construction of heavyweight organic cotton canvas",
+    label: "16oz duck",
+  },
+];
+
 export default function MerchPage() {
   usePageTheme("merch-green");
   const [reserved, setReserved] = useState(false);
+  const [activePhoto, setActivePhoto] = useState(0);
+  const currentPhoto = toteGallery[activePhoto];
 
   return (
     <main>
@@ -44,13 +69,29 @@ export default function MerchPage() {
 
       <section className="merch-tote-showcase" id="tote-card">
         <div className="merch-price-card">
-          <img
-            src="/images/merch-tote.jpg"
-            alt="Read Riot limited-edition natural canvas book club tote bag"
-            width={600}
-            height={600}
-            className="merch-main-photo"
-          />
+          <div>
+            <img
+              src={currentPhoto.src}
+              alt={currentPhoto.alt}
+              width={600}
+              height={600}
+              className="merch-main-photo"
+            />
+            <div className="merch-thumb-row" role="tablist" aria-label="Tote photo views">
+              {toteGallery.map((shot, idx) => (
+                <button
+                  key={shot.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={activePhoto === idx}
+                  className={`merch-thumb-pill ${activePhoto === idx ? "active" : ""}`}
+                  onClick={() => setActivePhoto(idx)}
+                >
+                  {shot.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <p className="eyebrow">
               <ShoppingBag size={14} /> LIMITED EDITION

@@ -41,6 +41,7 @@ import {
 import { books, faqs, genres, reactions } from "./data";
 
 function Hero() {
+  const { setModalBook } = useSite();
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [quickJoinOpen, setQuickJoinOpen] = useState(false);
@@ -50,6 +51,11 @@ function Hero() {
   }, []);
 
   const floatEnabled = mounted && !reduced;
+  const heroCovers = [
+    { book: books[0], cls: "hero-cover-1", dy: -8, dur: 4.4 },
+    { book: books[2], cls: "hero-cover-2", dy: 7, dur: 5.1 },
+    { book: books[1], cls: "hero-cover-3", dy: -5, dur: 4.8 },
+  ];
 
   return (
     <section className="hero" id="top">
@@ -97,33 +103,26 @@ function Hero() {
 
           <div
             className="hero-stage"
-            role="img"
-            aria-label="Illustrated Read Riot book club box surrounded by featured monthly hardcover picks"
+            role="region"
+            aria-label="Featured monthly hardcover picks surrounding the Read Riot box"
           >
-            <div className="hero-float-cover hero-cover-1">
-              <motion.div
-                animate={floatEnabled ? { y: [0, -8, 0] } : {}}
-                transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <Cover book={books[0]} small />
-              </motion.div>
-            </div>
-            <div className="hero-float-cover hero-cover-2">
-              <motion.div
-                animate={floatEnabled ? { y: [0, 7, 0] } : {}}
-                transition={{ duration: 5.1, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <Cover book={books[2]} small />
-              </motion.div>
-            </div>
-            <div className="hero-float-cover hero-cover-3">
-              <motion.div
-                animate={floatEnabled ? { y: [0, -5, 0] } : {}}
-                transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <Cover book={books[1]} small />
-              </motion.div>
-            </div>
+            {heroCovers.map((item) => (
+              <div key={item.book.id} className={`hero-float-cover ${item.cls}`}>
+                <motion.div
+                  animate={floatEnabled ? { y: [0, item.dy, 0] } : {}}
+                  transition={{ duration: item.dur, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <button
+                    type="button"
+                    className="hero-cover-trigger"
+                    onClick={() => setModalBook(item.book)}
+                    aria-label={`Preview ${item.book.title}`}
+                  >
+                    <Cover book={item.book} small />
+                  </button>
+                </motion.div>
+              </div>
+            ))}
 
             <div className="hero-box-wrap">
               <ReadRiotBoxArt className="hero-box-svg" />
@@ -481,12 +480,13 @@ function GenreExplorer() {
           {genres.map((g, idx) => {
             const isActive = activeGenre === g.name;
             const isHot = hoveredIndex === idx || isActive;
+            const dist = hoveredIndex === null ? 0 : Math.abs(idx - hoveredIndex);
             const offset =
               hoveredIndex === null || hoveredIndex === idx
                 ? 0
                 : idx < hoveredIndex
-                  ? -6 / Math.max(1, hoveredIndex - idx)
-                  : 6 / Math.max(1, idx - hoveredIndex);
+                  ? -Math.round(18 / dist)
+                  : Math.round(18 / dist);
 
             return (
               <button
@@ -494,7 +494,7 @@ function GenreExplorer() {
                 type="button"
                 className={`genre-word ${isHot ? "is-hot" : ""} ${isActive ? "is-selected" : ""}`}
                 style={{
-                  transform: `translateY(${offset}px) ${isHot ? "scale(1.06) rotate(-1.5deg)" : ""}`,
+                  transform: `translateY(${offset}px) ${isHot ? "scale(1.12) rotate(-2deg)" : ""}`,
                 }}
                 onMouseEnter={() => setHoveredIndex(idx)}
                 onFocus={() => setHoveredIndex(idx)}
@@ -516,6 +516,7 @@ function GenreExplorer() {
 }
 
 function Benefits() {
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const items = [
     [
       "01",
@@ -548,7 +549,7 @@ function Benefits() {
       <div className="benefits section">
         <SoftSectionWaves color="#ffd24a" />
         <div className="benefit-left">
-          <WhyEmblemWithBadges />
+          <WhyEmblemWithBadges activeIndex={activeIndex} onSelectIndex={setActiveIndex} />
         </div>
 
         <div className="benefit-right">
@@ -563,8 +564,13 @@ function Benefits() {
           />
 
           <div className="benefit-list">
-            {items.map(([num, title, desc, color]) => (
-              <article key={num} className="benefit-row">
+            {items.map(([num, title, desc, color], idx) => (
+              <article
+                key={num}
+                className={`benefit-row ${activeIndex === idx ? "is-highlighted" : ""}`}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onMouseLeave={() => setActiveIndex(null)}
+              >
                 <span className="benefit-num" style={{ backgroundColor: color }}>
                   {num}
                 </span>

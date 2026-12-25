@@ -1,10 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { useState } from "react";
 import { books, choiceWinners, genreColors } from "../data";
-import { GooglyEyesSticker, StarRatingSticker } from "./EditorialArt";
+import { GooglyEyesSticker, ReadRiotMonogram, StarRatingSticker } from "./EditorialArt";
 import { Cover, SectionHeading, TransitionLink, useSite } from "./SiteShell";
 
 const emojiParticles = [
@@ -38,6 +38,10 @@ export function WinnersSection() {
         ))}
       </div>
 
+      <div className="winners-seal" aria-hidden="true">
+        <ReadRiotMonogram />
+      </div>
+
       <SectionHeading
         kicker="HALL OF FAME"
         title={
@@ -47,37 +51,50 @@ export function WinnersSection() {
         }
         copy="Voted the most-talked-about stories of the year by Read Riot readers."
         center
-        light
       />
 
       <div className="winners-grid">
-        {choiceWinners.map((w) => (
-          <article
-            key={w.yearBottom}
-            className={`winner-card ${w.upcoming ? "is-upcoming" : ""}`}
-          >
-            <span className="winner-year-badge">
-              <Sparkles size={13} /> {w.yearTop}
-              {w.yearBottom}
-            </span>
-            <div className="winner-cover-wrap">
-              <Cover book={w.book} small />
-            </div>
-            {w.upcoming ? (
-              <span className="winner-upcoming-pill">Revealing Soon</span>
-            ) : (
-              <TransitionLink
-                href={`/books/${w.book.slug}`}
-                className="winner-upcoming-pill"
-                style={{ background: "#ffd24a", color: "#111111" }}
-              >
-                View Winner
-              </TransitionLink>
-            )}
-            <h3>{w.title}</h3>
-            <p>{w.author}</p>
-          </article>
-        ))}
+        {choiceWinners.map((w, idx) => {
+          const initials = w.author
+            .split(/\s+/)
+            .map((part) => part[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .join("")
+            .toUpperCase();
+          return (
+            <article
+              key={w.yearBottom}
+              className={`winner-card winner-tilt-${idx % 2} ${w.upcoming ? "is-upcoming" : ""}`}
+            >
+              <div className="winner-cover-stage">
+                <span className="winner-ear-crest" aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+                <span className="winner-author-dot" aria-hidden="true">
+                  {initials || "RR"}
+                </span>
+                <span className="winner-starburst" aria-label={`Year ${w.yearTop}${w.yearBottom}`}>
+                  <span>{w.yearTop}</span>
+                  <b>{w.yearBottom}</b>
+                </span>
+                <div className="winner-cover-wrap">
+                  <Cover book={w.book} small />
+                </div>
+              </div>
+              {w.upcoming ? (
+                <span className="winner-upcoming-pill">Revealing Soon</span>
+              ) : (
+                <TransitionLink href={`/books/${w.book.slug}`} className="winner-view-pill">
+                  View Winner
+                </TransitionLink>
+              )}
+              <h3>{w.title}</h3>
+              <p>{w.author}</p>
+            </article>
+          );
+        })}
       </div>
     </div>
   );
@@ -121,6 +138,8 @@ export function ClubExclusivesStage({
   ];
 
   const activeSpot = spotlightItems[spotlightIndex];
+  const siblingIndex = (spotlightIndex + 1) % spotlightItems.length;
+  const siblingSpot = spotlightItems[siblingIndex];
   const isSpotSelected = selected.includes(activeSpot.book.id);
 
   return (
@@ -129,82 +148,108 @@ export function ClubExclusivesStage({
         <SectionHeading kicker={kicker} title={title} copy={copy} center />
       </div>
 
-      <div
-        className="spotlight-stage"
-        style={
-          {
-            backgroundColor: activeSpot.frameBg,
-            borderColor: activeSpot.frameBorder,
-          } as React.CSSProperties
-        }
-      >
-        <GooglyEyesSticker className="spotlight-eyes" />
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeSpot.book.id}
-            className="spotlight-stage-grid"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
-          >
-            <div className="spotlight-left">
-              <p className="spotlight-quote">{activeSpot.quote}</p>
-              <span className="spotlight-sparkle" aria-hidden="true">
-                ✦
-              </span>
-            </div>
-
-            <div
-              className="spotlight-card"
-              style={{
-                backgroundColor: activeSpot.book.cardBg,
-                color: activeSpot.book.cardText,
-              }}
+      <div className="spotlight-deck">
+        <div
+          className="spotlight-stage"
+          style={
+            {
+              backgroundColor: activeSpot.frameBg,
+              borderColor: activeSpot.frameBorder,
+            } as React.CSSProperties
+          }
+        >
+          <GooglyEyesSticker className="spotlight-eyes" />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeSpot.book.id}
+              className="spotlight-stage-grid"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
             >
-              <div className="spotlight-cover-wrap">
-                <Cover book={activeSpot.book} />
-                <StarRatingSticker rating={activeSpot.book.rating} label="Reader Rating" />
+              <div className="spotlight-left">
+                <p className="spotlight-quote">{activeSpot.quote}</p>
+                <span className="spotlight-sparkle" aria-hidden="true">
+                  ✦
+                </span>
               </div>
-              <div className="spotlight-card-body">
-                <div className="tag-row">
-                  {activeSpot.book.genres.map((g) => {
-                    const c = genreColors[g] ?? { bg: "#111", text: "#fff" };
-                    return (
-                      <span key={g} style={{ backgroundColor: c.bg, color: c.text }}>
-                        {g}
-                      </span>
-                    );
-                  })}
-                </div>
-                <h3>
-                  <TransitionLink href={`/books/${activeSpot.book.slug}`} className="book-title-link">
-                    {activeSpot.book.title}
-                  </TransitionLink>
-                </h3>
-                <p>{activeSpot.book.hook}</p>
-                <button
-                  type="button"
-                  className={`spotlight-add-btn ${isSpotSelected ? "selected" : ""}`}
-                  onClick={() => toggleBook(activeSpot.book.id)}
-                >
-                  <span>{isSpotSelected ? "In my box" : "Add to box!"}</span>
-                  <span className="spotlight-add-arrow">
-                    {isSpotSelected ? <Check size={16} /> : <ArrowRight size={16} />}
-                  </span>
-                </button>
-              </div>
-            </div>
 
-            <div className="spotlight-right">
-              <p className="spotlight-note-script">{activeSpot.note}</p>
-              <div className="spotlight-sticky">
-                <b>Why we picked it</b>
-                <p>{activeSpot.pickNote}</p>
+              <div
+                className="spotlight-card"
+                style={{
+                  backgroundColor: activeSpot.book.cardBg,
+                  color: activeSpot.book.cardText,
+                }}
+              >
+                <div className="spotlight-cover-wrap">
+                  <Cover book={activeSpot.book} />
+                  <StarRatingSticker rating={activeSpot.book.rating} label="Reader Rating" />
+                </div>
+                <div className="spotlight-card-body">
+                  <div className="tag-row">
+                    {activeSpot.book.genres.map((g) => {
+                      const c = genreColors[g] ?? { bg: "#111", text: "#fff" };
+                      return (
+                        <span key={g} style={{ backgroundColor: c.bg, color: c.text }}>
+                          {g}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <h3>
+                    <TransitionLink href={`/books/${activeSpot.book.slug}`} className="book-title-link">
+                      {activeSpot.book.title}
+                    </TransitionLink>
+                  </h3>
+                  <p>{activeSpot.book.hook}</p>
+                  <button
+                    type="button"
+                    className={`spotlight-add-btn ${isSpotSelected ? "selected" : ""}`}
+                    onClick={() => toggleBook(activeSpot.book.id)}
+                  >
+                    <span>{isSpotSelected ? "In my box" : "Add to box!"}</span>
+                    <span className="spotlight-add-arrow">
+                      {isSpotSelected ? <Check size={16} /> : <ArrowRight size={16} />}
+                    </span>
+                  </button>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+
+              <div className="spotlight-right">
+                <p className="spotlight-note-script">{activeSpot.note}</p>
+                <div className="spotlight-sticky">
+                  <b>Why we picked it</b>
+                  <p>{activeSpot.pickNote}</p>
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <button
+          type="button"
+          className="spotlight-peek"
+          style={
+            {
+              backgroundColor: siblingSpot.frameBg,
+              borderColor: siblingSpot.frameBorder,
+            } as React.CSSProperties
+          }
+          onClick={() => setSpotlightIndex(siblingIndex)}
+          aria-label={`Switch spotlight to ${siblingSpot.book.title}`}
+        >
+          <div
+            className="spotlight-peek-card"
+            style={{
+              backgroundColor: siblingSpot.book.cardBg,
+              color: siblingSpot.book.cardText,
+            }}
+          >
+            <Cover book={siblingSpot.book} small />
+            <span>{siblingSpot.book.title}</span>
+          </div>
+        </button>
       </div>
 
       <div className="spotlight-nav">

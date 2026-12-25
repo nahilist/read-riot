@@ -578,7 +578,9 @@ export function Header() {
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 onClick={(e) => onNavClick(e, item.href)}
-                className={`nav-pill ${isActive ? "is-active-pill" : ""}`}
+                className={`nav-pill ${isActive ? "is-active-pill" : ""} ${
+                  item.activeOn.length === 0 ? "nav-pill-anchor" : ""
+                }`}
               >
                 <span className="pill-ears" aria-hidden="true">
                   <span className="pill-ear pill-ear-left" />

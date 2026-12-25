@@ -309,7 +309,20 @@ export function StepIllustration({ step }: { step: number }) {
   );
 }
 
-export function WhyEmblemWithBadges() {
+export function WhyEmblemWithBadges({
+  activeIndex = null,
+  onSelectIndex,
+}: {
+  activeIndex?: number | null;
+  onSelectIndex?: (idx: number | null) => void;
+}) {
+  const pillLabels: [number, string][] = [
+    [0, "The unexpected pick"],
+    [1, "Your box, your rules"],
+    [2, "People who get it"],
+    [3, "A monthly bright spot"],
+  ];
+
   return (
     <div className="why-visual" aria-label="Why Read Riot highlights">
       <svg viewBox="0 0 360 360" className="why-circle-svg" aria-hidden="true">
@@ -329,10 +342,19 @@ export function WhyEmblemWithBadges() {
         <path d="M214 138l16-24 7 26" stroke="#670a2e" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" fill="none" />
       </svg>
 
-      <div className="why-pill why-pill-1">The unexpected pick</div>
-      <div className="why-pill why-pill-2">Your box, your rules</div>
-      <div className="why-pill why-pill-3">People who get it</div>
-      <div className="why-pill why-pill-4">A monthly bright spot</div>
+      {pillLabels.map(([idx, label]) => (
+        <button
+          key={label}
+          type="button"
+          className={`why-pill why-pill-${idx + 1} ${activeIndex === idx ? "is-active" : ""}`}
+          onMouseEnter={() => onSelectIndex?.(idx)}
+          onMouseLeave={() => onSelectIndex?.(null)}
+          onFocus={() => onSelectIndex?.(idx)}
+          onBlur={() => onSelectIndex?.(null)}
+        >
+          {label}
+        </button>
+      ))}
       <div className="why-pill why-pill-5">Zero homework</div>
     </div>
   );
@@ -453,7 +475,7 @@ export function CurvedScrollHeading({ text }: { text: string }) {
     target: ref,
     offset: ["start end", "end start"],
   });
-  const offset = useTransform(scrollYProgress, [0, 1], ["47%", "53%"]);
+  const offset = useTransform(scrollYProgress, [0, 1], ["38%", "62%"]);
 
   useEffect(() => {
     setMounted(true);

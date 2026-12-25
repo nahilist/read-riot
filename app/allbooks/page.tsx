@@ -1,7 +1,7 @@
 "use client";
 
-import { BookOpen, Search, X } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, BookOpen, Search, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { ReadRiotMonogram, SoftSectionWaves } from "../components/EditorialArt";
 import { ClubExclusivesStage, WinnersSection } from "../components/ShowcaseSections";
 import {
@@ -15,6 +15,66 @@ import {
   useSite,
 } from "../components/SiteShell";
 import { books, faqCategories, genreColors } from "../data";
+
+function MonthShelf({
+  month,
+  monthBooks,
+  useRail,
+  selected,
+  onOpen,
+  onToggle,
+}: {
+  month: string;
+  monthBooks: typeof books;
+  useRail: boolean;
+  selected: number[];
+  onOpen: (book: (typeof books)[number]) => void;
+  onToggle: (id: number) => void;
+}) {
+  const railRef = useRef<HTMLDivElement>(null);
+  const slide = (dir: number) => {
+    railRef.current?.scrollBy({ left: dir * 390, behavior: "smooth" });
+  };
+
+  return (
+    <section className="month-section">
+      <div className="month-header">
+        <div>
+          <h2>{month}</h2>
+          <span className="month-count">
+            {monthBooks.length} {monthBooks.length === 1 ? "title" : "titles"}
+          </span>
+        </div>
+        {useRail && monthBooks.length > 3 && (
+          <div className="carousel-controls">
+            <button type="button" onClick={() => slide(-1)} aria-label={`Scroll ${month} left`}>
+              <ArrowLeft size={18} />
+            </button>
+            <button type="button" onClick={() => slide(1)} aria-label={`Scroll ${month} right`}>
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div
+        ref={railRef}
+        className={useRail ? "book-grid month-shelf-rail" : "book-grid"}
+      >
+        {monthBooks.map((b, idx) => (
+          <BookCard
+            key={b.id}
+            book={b}
+            index={idx}
+            selected={selected.includes(b.id)}
+            onOpen={() => onOpen(b)}
+            onToggle={() => onToggle(b.id)}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 const allMonths = ["May 2026", "April 2026", "March 2026"];
 const bookFaqs = faqCategories.find((c) => c.id === "books")?.items ?? [];
@@ -97,6 +157,12 @@ export default function AllBooksPage() {
                 key={g}
                 type="button"
                 className={`filter-tag-pill ${filterGenre === g ? "active" : ""}`}
+                style={
+                  {
+                    "--pill-tint": genreColors[g].bg,
+                    "--pill-ink": genreColors[g].text,
+                  } as React.CSSProperties
+                }
                 onClick={() => setFilterGenre(filterGenre === g ? "All" : g)}
               >
                 {genreColors[g].emoji} {g}
@@ -128,26 +194,15 @@ export default function AllBooksPage() {
             const monthBooks = filtered.filter((b) => b.month === month);
             if (!monthBooks.length) return null;
             return (
-              <section key={month} className="month-section">
-                <div className="month-header">
-                  <h2>{month}</h2>
-                  <span className="month-count">
-                    {monthBooks.length} {monthBooks.length === 1 ? "title" : "titles"}
-                  </span>
-                </div>
-                <div className="book-grid">
-                  {monthBooks.map((b, idx) => (
-                    <BookCard
-                      key={b.id}
-                      book={b}
-                      index={idx}
-                      selected={selected.includes(b.id)}
-                      onOpen={() => setModalBook(b)}
-                      onToggle={() => toggleBook(b.id)}
-                    />
-                  ))}
-                </div>
-              </section>
+              <MonthShelf
+                key={month}
+                month={month}
+                monthBooks={monthBooks}
+                useRail={filterGenre === "All" && !query.trim()}
+                selected={selected}
+                onOpen={setModalBook}
+                onToggle={toggleBook}
+              />
             );
           })}
 
