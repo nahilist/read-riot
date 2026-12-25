@@ -42,13 +42,11 @@ export default function BookDetailPage() {
       <section className="book-detail-hero">
         <SoftSectionWaves color="#f9a220" />
         <div className="book-hero-center" style={{ position: "relative", zIndex: 2 }}>
-          <Link
-            href="/allbooks"
-            className="text-link"
-            style={{ justifyContent: "center", marginBottom: 16 }}
-          >
-            <ArrowLeft size={16} /> Back to All Books
-          </Link>
+          <div style={{ marginBottom: 16 }}>
+            <Link href="/allbooks" className="text-link" style={{ justifyContent: "center" }}>
+              <ArrowLeft size={16} /> Back to All Books
+            </Link>
+          </div>
           <p className="eyebrow" style={{ justifyContent: "center" }}>
             <Sparkles size={15} /> {book.month} · by {book.author}
           </p>

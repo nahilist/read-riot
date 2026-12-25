@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import React, { useId, useRef } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 
 export function HeroWaves() {
   return (
@@ -402,6 +402,14 @@ const confettiPieces = [
 
 export function ConfettiBurst() {
   const reduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const animateConfetti = mounted && !reduced;
+
   return (
     <div className="confetti-layer" aria-hidden="true">
       {confettiPieces.map((c, idx) => (
@@ -415,15 +423,15 @@ export function ConfettiBurst() {
             height: c.h,
             backgroundColor: c.bg,
           }}
-          initial={reduced ? { rotate: c.rot } : { scale: 0, rotate: c.rot - 35, y: -18 }}
+          initial={false}
           animate={
-            reduced
-              ? { rotate: c.rot }
-              : {
+            animateConfetti
+              ? {
                   scale: 1,
                   rotate: [c.rot, c.rot + 8, c.rot],
                   y: [0, -8, 0],
                 }
+              : { scale: 1, rotate: c.rot, y: 0 }
           }
           transition={{
             scale: { duration: 0.55, delay: c.delay },
@@ -440,11 +448,18 @@ export function CurvedScrollHeading({ text }: { text: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const pathId = useId();
   const reduced = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start end", "end start"],
   });
   const offset = useTransform(scrollYProgress, [0, 1], ["47%", "53%"]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const animateHeading = mounted && !reduced;
 
   return (
     <div className="curved-heading-wrap" ref={ref}>
@@ -453,14 +468,14 @@ export function CurvedScrollHeading({ text }: { text: string }) {
           <path id={pathId} d="M 20,190 Q 600,18 1180,190" fill="none" />
         </defs>
         <text className="curved-heading-text" fill="#111111" textAnchor="middle">
-          {reduced ? (
-            <textPath href={`#${pathId}`} startOffset="50%">
-              {text}
-            </textPath>
-          ) : (
+          {animateHeading ? (
             <motion.textPath href={`#${pathId}`} startOffset={offset}>
               {text}
             </motion.textPath>
+          ) : (
+            <textPath href={`#${pathId}`} startOffset="50%">
+              {text}
+            </textPath>
           )}
         </text>
       </svg>
