@@ -1,11 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, Minus, Plus, ShoppingBag, Sparkles } from "lucide-react";
+import { Check, ShoppingBag, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { ConfettiBurst, CurvedScrollHeading } from "../components/EditorialArt";
+import { ConfettiBurst, CurvedScrollHeading, SoftSectionWaves } from "../components/EditorialArt";
 import {
   BoxShowcaseSection,
+  FaqAccordion,
   SectionHeading,
   SignupSection,
   SplitActionButton,
@@ -19,11 +19,11 @@ const merchFaqs = faqCategories.find((c) => c.id === "merch")?.items ?? [];
 export default function MerchPage() {
   usePageTheme("merch-green");
   const [reserved, setReserved] = useState(false);
-  const [openFaq, setOpenFaq] = useState(0);
 
   return (
     <main>
       <section className="page-hero page-hero-green merch-confetti-hero">
+        <SoftSectionWaves color="#78df68" />
         <ConfettiBurst />
         <div className="page-hero-inner">
           <p className="hero-script-eyebrow" style={{ justifyContent: "center" }}>
@@ -125,38 +125,7 @@ export default function MerchPage() {
             }
             center
           />
-          <div className="accordion">
-            {merchFaqs.map((f, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <article key={f.q} className={`faq-item ${isOpen ? "open" : ""}`}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : i)}
-                  >
-                    <span className="faq-num">{String(i + 1).padStart(2, "0")}</span>
-                    <b>{f.q}</b>
-                    <span className="faq-toggle-icon" aria-hidden="true">
-                      {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                    </span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                      >
-                        <p>{f.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </article>
-              );
-            })}
-          </div>
+          <FaqAccordion items={merchFaqs} idPrefix="merch-faq" />
           <div className="faq-footer-note">
             <SplitButtonLink href="/faq" variant="magenta">
               Show all FAQ

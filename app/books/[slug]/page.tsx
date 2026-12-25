@@ -1,7 +1,7 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Check, ChevronDown, Plus, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
 import { SoftSectionWaves, StarRatingSticker } from "../../components/EditorialArt";
@@ -12,6 +12,7 @@ import {
   SectionHeading,
   SignupSection,
   SplitActionButton,
+  TransitionLink,
   usePageTheme,
   useSite,
 } from "../../components/SiteShell";
@@ -22,6 +23,7 @@ export default function BookDetailPage() {
   const params = useParams<{ slug: string }>();
   const { selected, toggleBook, setModalBook } = useSite();
   const [notesOpen, setNotesOpen] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const book = books.find((b) => b.slug === params?.slug);
   if (!book) {
@@ -43,9 +45,9 @@ export default function BookDetailPage() {
         <SoftSectionWaves color="#f9a220" />
         <div className="book-hero-center" style={{ position: "relative", zIndex: 2 }}>
           <div style={{ marginBottom: 16 }}>
-            <Link href="/allbooks" className="text-link" style={{ justifyContent: "center" }}>
+            <TransitionLink href="/allbooks" className="text-link" style={{ justifyContent: "center" }}>
               <ArrowLeft size={16} /> Back to All Books
-            </Link>
+            </TransitionLink>
           </div>
           <p className="eyebrow" style={{ justifyContent: "center" }}>
             <Sparkles size={15} /> {book.month} · by {book.author}
@@ -63,8 +65,24 @@ export default function BookDetailPage() {
             })}
           </div>
 
-          <div className="book-detail-cover-stage">
-            <Cover book={book} />
+          <div
+            className="book-detail-cover-stage"
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const rx = ((e.clientY - r.top) / r.height - 0.5) * -10;
+              const ry = ((e.clientX - r.left) / r.width - 0.5) * 12;
+              setTilt({ rx, ry });
+            }}
+            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+          >
+            <div
+              style={{
+                transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transition: "transform 0.25s var(--ease-smooth)",
+              }}
+            >
+              <Cover book={book} />
+            </div>
             <StarRatingSticker rating={book.rating} label="Reader Rating" />
           </div>
 
@@ -156,7 +174,19 @@ export default function BookDetailPage() {
               }}
             />
           </button>
-          {notesOpen && <p className="notes-accordion-body">{book.contentWarnings}</p>}
+          <AnimatePresence initial={false}>
+            {notesOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+                style={{ overflow: "hidden" }}
+              >
+                <p className="notes-accordion-body">{book.contentWarnings}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         {similar.length > 0 && (

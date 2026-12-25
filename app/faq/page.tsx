@@ -1,11 +1,11 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Minus, Plus, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useState } from "react";
 import { SoftSectionWaves } from "../components/EditorialArt";
 import {
   BoxShowcaseSection,
+  FaqAccordion,
   PromoRibbons,
   SignupSection,
   usePageTheme,
@@ -144,42 +144,16 @@ export default function FaqPage() {
                   <h2>{cat.title}</h2>
                 </div>
 
-                <div className="accordion" style={{ marginTop: 0 }}>
-                  {cat.items.map((item, idx) => {
-                    const key = `${cat.id}-${idx}`;
-                    const isOpen = Boolean(qNorm) || openKey === key;
-                    return (
-                      <article key={item.q} className={`faq-item ${isOpen ? "open" : ""}`}>
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() => {
-                            setActiveCat(cat.id);
-                            setOpenKey(isOpen ? "" : key);
-                          }}
-                        >
-                          <span className="faq-num">{String(idx + 1).padStart(2, "0")}</span>
-                          <b>{item.q}</b>
-                          <span className="faq-toggle-icon" aria-hidden="true">
-                            {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                          </span>
-                        </button>
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.22 }}
-                            >
-                              <p>{item.a}</p>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </article>
-                    );
-                  })}
-                </div>
+                <FaqAccordion
+                  items={cat.items}
+                  idPrefix={cat.id}
+                  openKey={openKey}
+                  expandAll={Boolean(qNorm)}
+                  onSelectKey={(key) => {
+                    setActiveCat(cat.id);
+                    setOpenKey(key);
+                  }}
+                />
               </section>
             ))
           )}

@@ -8,8 +8,6 @@ import {
   Box,
   Check,
   Gift,
-  Minus,
-  Plus,
   Search,
   Sparkles,
   Star,
@@ -31,10 +29,12 @@ import {
   BookCard,
   BoxShowcaseSection,
   Cover,
+  FaqAccordion,
   PromoRibbons,
   SectionHeading,
   SignupSection,
   SplitButtonLink,
+  TransitionLink,
   usePageTheme,
   useSite,
 } from "./components/SiteShell";
@@ -100,22 +100,29 @@ function Hero() {
             role="img"
             aria-label="Illustrated Read Riot book club box surrounded by featured monthly hardcover picks"
           >
-            <motion.div
-              className="hero-float-cover hero-cover-1"
-              animate={floatEnabled ? { y: [0, -8, 0] } : {}}
-              transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <Cover book={books[0]} small />
-            </motion.div>
-            <motion.div
-              className="hero-float-cover hero-cover-2"
-              animate={floatEnabled ? { y: [0, 7, 0] } : {}}
-              transition={{ duration: 5.1, repeat: Infinity, ease: "easeInOut" }}
-            >
-              <Cover book={books[2]} small />
-            </motion.div>
+            <div className="hero-float-cover hero-cover-1">
+              <motion.div
+                animate={floatEnabled ? { y: [0, -8, 0] } : {}}
+                transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Cover book={books[0]} small />
+              </motion.div>
+            </div>
+            <div className="hero-float-cover hero-cover-2">
+              <motion.div
+                animate={floatEnabled ? { y: [0, 7, 0] } : {}}
+                transition={{ duration: 5.1, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Cover book={books[2]} small />
+              </motion.div>
+            </div>
             <div className="hero-float-cover hero-cover-3">
-              <Cover book={books[1]} small />
+              <motion.div
+                animate={floatEnabled ? { y: [0, -5, 0] } : {}}
+                transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <Cover book={books[1]} small />
+              </motion.div>
             </div>
 
             <div className="hero-box-wrap">
@@ -296,28 +303,32 @@ function HowItWorks() {
       title: "Meet the monthly picks",
       text: "A tight edit of unexpected gems, conversation starters, and books with main-character energy.",
       color: "#1ce8ed",
-      baseRot: -4,
+      baseRot: -2,
+      baseY: 0,
     },
     {
       n: "Step #2",
       title: "Build your dream box",
       text: "Choose the stories you’re excited about. Your shelf, your mood, your call.",
       color: "#fd48f2",
-      baseRot: 2,
+      baseRot: 1.6,
+      baseY: 8,
     },
     {
       n: "Step #3",
       title: "Wait for the good post",
       text: "Your reading arrives ready for a slow Sunday, a train ride, or one very late night.",
       color: "#ffd24a",
-      baseRot: -2.5,
+      baseRot: -2.2,
+      baseY: 0,
     },
     {
       n: "Step #4",
       title: "Read, react, repeat",
       text: "Swap theories, share hot takes, and find the people who gasped on the same page.",
       color: "#9982de",
-      baseRot: 4.5,
+      baseRot: 1.4,
+      baseY: 6,
     },
   ];
 
@@ -360,9 +371,10 @@ function HowItWorks() {
                 ? 0
                 : i === hoveredIndex
                   ? 0
-                  : Math.round(42 / diff);
+                  : Math.round(30 / diff);
+            const fanY = hoveredIndex === i ? -12 : s.baseY;
             const fanRot = hoveredIndex === i ? 0 : s.baseRot;
-            const fanScale = hoveredIndex === i ? 1.07 : 1;
+            const fanScale = hoveredIndex === i ? 1.05 : 1;
 
             return (
               <article
@@ -372,6 +384,7 @@ function HowItWorks() {
                   {
                     backgroundColor: s.color,
                     "--fan-x": `${fanX}px`,
+                    "--fan-y": `${fanY}px`,
                     "--fan-rot": `${fanRot}deg`,
                     "--fan-scale": fanScale,
                   } as React.CSSProperties
@@ -440,22 +453,29 @@ function GenreExplorer() {
           <p className="genres-subtitle">What are you in the mood for?</p>
         </div>
 
-        {previewMood && (
-          <div
-            className="genre-floating-covers"
-            aria-hidden="true"
-            style={{
-              transform: `translate3d(${pointerShift.x}px, ${pointerShift.y}px, 0)`,
-              transition: "transform 0.35s var(--ease-smooth)",
-            }}
-          >
-            {floatingPool.map((b, idx) => (
-              <div key={b.id} className={`genre-float-card gf-${idx}`}>
-                <Cover book={b} small />
-              </div>
-            ))}
-          </div>
-        )}
+        <AnimatePresence>
+          {previewMood && (
+            <motion.div
+              key={previewMood}
+              className="genre-floating-covers"
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
+              style={{
+                x: pointerShift.x,
+                y: pointerShift.y,
+              }}
+            >
+              {floatingPool.map((b, idx) => (
+                <div key={b.id} className={`genre-float-card gf-${idx}`}>
+                  <Cover book={b} small />
+                </div>
+              ))}
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <div className="genre-stack" role="list">
           {genres.map((g, idx) => {
@@ -465,8 +485,8 @@ function GenreExplorer() {
               hoveredIndex === null || hoveredIndex === idx
                 ? 0
                 : idx < hoveredIndex
-                  ? -8 / Math.max(1, hoveredIndex - idx)
-                  : 8 / Math.max(1, idx - hoveredIndex);
+                  ? -6 / Math.max(1, hoveredIndex - idx)
+                  : 6 / Math.max(1, idx - hoveredIndex);
 
             return (
               <button
@@ -726,8 +746,6 @@ function Membership() {
 }
 
 function FAQ() {
-  const [open, setOpen] = useState(0);
-
   return (
     <section className="faq section" id="faq">
       <SoftSectionWaves color="#eefcfc" />
@@ -745,42 +763,11 @@ function FAQ() {
           />
         </div>
 
-        <div className="accordion">
-          {faqs.map((f, i) => {
-            const isOpen = open === i;
-            return (
-              <article key={f.q} className={`faq-item ${isOpen ? "open" : ""}`}>
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpen(isOpen ? -1 : i)}
-                >
-                  <span className="faq-num">{String(i + 1).padStart(2, "0")}</span>
-                  <b>{f.q}</b>
-                  <span className="faq-toggle-icon" aria-hidden="true">
-                    {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                  </span>
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.22 }}
-                    >
-                      <p>{f.a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </article>
-            );
-          })}
-        </div>
+        <FaqAccordion items={faqs} idPrefix="home-faq" />
 
         <div className="faq-footer-note">
           <p className="faq-script-link">
-            Want the full archive? <Link href="/faq">See all 24 FAQs →</Link>
+            Want the full archive? <TransitionLink href="/faq">See all 24 FAQs →</TransitionLink>
           </p>
           <SplitButtonLink href="/faq" variant="magenta">
             Explore full FAQ guide

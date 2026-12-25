@@ -70,6 +70,22 @@ interface SiteContextValue {
 
 const SiteContext = createContext<SiteContextValue | null>(null);
 
+export function getThemeForPath(pathname: string | null): PageTheme {
+  if (!pathname) return "yellow";
+  if (pathname.startsWith("/books")) return "soft-orange";
+  if (pathname.startsWith("/allbooks")) return "periwinkle";
+  if (pathname.startsWith("/gifting")) return "pale-pink";
+  if (pathname.startsWith("/merch")) return "merch-green";
+  if (
+    pathname.startsWith("/faq") ||
+    pathname.startsWith("/privacy-policy") ||
+    pathname.startsWith("/terms-of-service")
+  ) {
+    return "pale-blue";
+  }
+  return "yellow";
+}
+
 export function useSite() {
   const ctx = useContext(SiteContext);
   if (!ctx) throw new Error("useSite must be used inside SiteProvider");
@@ -266,6 +282,97 @@ export function Cover({
   );
 }
 
+export function TransitionLink({
+  href,
+  children,
+  className = "",
+  onClick,
+  ...props
+}: Omit<React.ComponentPropsWithoutRef<typeof Link>, "href"> & { href: string }) {
+  const pathname = usePathname();
+  const { navigateWithTransition } = useSite();
+  const isHash = href.includes("#");
+  const isExternal = href.startsWith("http") || href.startsWith("mailto:");
+
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={(e) => {
+        onClick?.(e);
+        if (!isExternal && !isHash && href.startsWith("/") && href !== pathname) {
+          e.preventDefault();
+          navigateWithTransition(href);
+        }
+      }}
+      {...props}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function FaqAccordion({
+  items,
+  defaultOpen = 0,
+  idPrefix = "faq",
+  openKey: controlledKey,
+  onSelectKey,
+  expandAll = false,
+}: {
+  items: { q: string; a: string }[];
+  defaultOpen?: number;
+  idPrefix?: string;
+  openKey?: string;
+  onSelectKey?: (key: string) => void;
+  expandAll?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState<number>(defaultOpen);
+  const isControlled = controlledKey !== undefined && onSelectKey !== undefined;
+
+  return (
+    <div className="accordion" style={{ marginTop: isControlled ? 0 : undefined }}>
+      {items.map((item, idx) => {
+        const key = `${idPrefix}-${idx}`;
+        const isOpen = expandAll || (isControlled ? controlledKey === key : internalOpen === idx);
+        return (
+          <article key={item.q} className={`faq-item ${isOpen ? "open" : ""}`}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => {
+                if (isControlled) {
+                  onSelectKey(isOpen ? "" : key);
+                } else {
+                  setInternalOpen(isOpen ? -1 : idx);
+                }
+              }}
+            >
+              <span className="faq-num">{String(idx + 1).padStart(2, "0")}</span>
+              <b>{item.q}</b>
+              <span className="faq-toggle-icon" aria-hidden="true">
+                {isOpen ? <Minus size={18} /> : <Plus size={18} />}
+              </span>
+            </button>
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+                >
+                  <p>{item.a}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
 export function BookCard({
   book,
   index,
@@ -325,16 +432,16 @@ export function BookCard({
           })}
         </div>
         <h3>
-          <Link href={`/books/${book.slug}`} className="book-title-link">
+          <TransitionLink href={`/books/${book.slug}`} className="book-title-link">
             {book.title}
-          </Link>
+          </TransitionLink>
         </h3>
         <p className="author">by {book.author}</p>
         <p className="book-hook">{book.hook}</p>
         <div className="card-actions">
-          <Link href={`/books/${book.slug}`} className="details-btn">
+          <TransitionLink href={`/books/${book.slug}`} className="details-btn">
             Details
-          </Link>
+          </TransitionLink>
           <button
             type="button"
             className={`add-box-btn ${selected ? "selected" : ""}`}
@@ -374,17 +481,19 @@ export function Announcement() {
 
   return (
     <div className="announcement">
-      <AnimatePresence mode="wait">
-        <motion.span
-          key={i}
-          initial={{ y: 6, opacity: 0.65 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -6, opacity: 0.65 }}
-          transition={{ duration: 0.14 }}
-        >
-          {messages[i]}
-        </motion.span>
-      </AnimatePresence>
+      <div className="announcement-ticker">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={i}
+            initial={{ y: 12, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -12, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
+          >
+            {messages[i]}
+          </motion.span>
+        </AnimatePresence>
+      </div>
       <button type="button" onClick={() => setAnnouncementVisible(false)} aria-label="Close announcement">
         <X size={15} />
       </button>
@@ -571,15 +680,20 @@ export function Header() {
           </div>
 
           <div className="mobile-nav-links">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              const isActive = item.activeOn.some((prefix) => pathname?.startsWith(prefix));
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  className={isActive ? "is-active-mobile-link" : undefined}
+                  onClick={(e) => onNavClick(e, item.href)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mobile-nav-socials">
@@ -647,11 +761,11 @@ export function BoxShowcaseSection() {
     offset: ["start end", "end start"],
   });
 
-  const lidLift = useTransform(scrollYProgress, [0.15, 0.5], [14, -46]);
-  const lidRotate = useTransform(scrollYProgress, [0.15, 0.5], [0, -14]);
-  const bookRise1 = useTransform(scrollYProgress, [0.2, 0.6], [30, -34]);
-  const bookRise2 = useTransform(scrollYProgress, [0.2, 0.6], [22, -48]);
-  const bookRise3 = useTransform(scrollYProgress, [0.2, 0.6], [34, -22]);
+  const lidLift = useTransform(scrollYProgress, [0.15, 0.55], [8, -22]);
+  const lidRotate = useTransform(scrollYProgress, [0.15, 0.55], [-1, -5]);
+  const bookRise1 = useTransform(scrollYProgress, [0.2, 0.6], [18, -24]);
+  const bookRise2 = useTransform(scrollYProgress, [0.2, 0.6], [12, -32]);
+  const bookRise3 = useTransform(scrollYProgress, [0.2, 0.6], [20, -16]);
 
   return (
     <section className="box-showcase-wrap" ref={ref} aria-labelledby="box-showcase-heading">
@@ -1029,13 +1143,13 @@ function BookModal({
                 </>
               )}
             </button>
-            <Link
+            <TransitionLink
               href={`/books/${book.slug}`}
               onClick={close}
               className="modal-fullpage-link"
             >
               <BookOpen size={16} /> Read excerpt & notes
-            </Link>
+            </TransitionLink>
           </div>
         </div>
       </motion.div>
@@ -1274,32 +1388,40 @@ function SignInModal({ close }: { close: () => void }) {
 }
 
 function PageTransitionOverlay({ active }: { active: boolean }) {
-  if (!active) return null;
-
   return (
-    <div className="page-transition-overlay" aria-hidden="true">
-      <svg
-        className="page-transition-svg"
-        viewBox="0 0 100 100"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M-15,-12 C32,20 14,55 48,54 C80,53 68,18 118,110"
-          fill="none"
-          stroke="#ff008c"
-          strokeWidth="44"
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="page-transition-logo">
-        <ReadRiotMonogram />
-      </div>
-    </div>
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          className="page-transition-overlay"
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <motion.div
+            className="page-transition-wipe"
+            initial={{ scaleY: 0 }}
+            animate={{ scaleY: [0, 1, 1, 0] }}
+            transition={{ duration: 0.58, times: [0, 0.38, 0.62, 1], ease: [0.32, 0.72, 0, 1] }}
+          />
+          <motion.div
+            className="page-transition-logo"
+            initial={{ scale: 0.4, rotate: -45, opacity: 0 }}
+            animate={{ scale: [0.4, 1.08, 1, 0.5], rotate: [-45, 0, 0, 35], opacity: [0, 1, 1, 0] }}
+            transition={{ duration: 0.58, times: [0, 0.38, 0.62, 1], ease: [0.32, 0.72, 0, 1] }}
+          >
+            <ReadRiotMonogram />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
 export function SiteProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [selected, setSelected] = useState<number[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [modalBook, setModalBook] = useState<Book | null>(null);
@@ -1309,8 +1431,12 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
   const [boxToast, setBoxToast] = useState<string | null>(null);
   const [activeGenre, setActiveGenre] = useState("All");
   const [announcementVisible, setAnnouncementVisible] = useState(true);
-  const [pageTheme, setPageTheme] = useState<PageTheme>("yellow");
+  const [pageTheme, setPageTheme] = useState<PageTheme>(() => getThemeForPath(pathname));
   const [isTransitioning, setIsTransitioning] = useState(false);
+
+  useEffect(() => {
+    setPageTheme(getThemeForPath(pathname));
+  }, [pathname]);
 
   useEffect(() => {
     try {
@@ -1375,10 +1501,11 @@ export function SiteProvider({ children }: { children: React.ReactNode }) {
       setIsTransitioning(true);
       setTimeout(() => {
         router.push(href);
-      }, 240);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }, 220);
       setTimeout(() => {
         setIsTransitioning(false);
-      }, 650);
+      }, 600);
     },
     [router]
   );

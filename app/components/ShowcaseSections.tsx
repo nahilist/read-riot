@@ -1,11 +1,11 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { books, choiceWinners, genreColors } from "../data";
 import { GooglyEyesSticker, StarRatingSticker } from "./EditorialArt";
-import { Cover, SectionHeading, SplitButtonLink, useSite } from "./SiteShell";
+import { Cover, SectionHeading, TransitionLink, useSite } from "./SiteShell";
 
 const emojiParticles = [
   { glyph: "♥", left: "7%", dur: "6.4s", delay: "0s" },
@@ -66,13 +66,13 @@ export function WinnersSection() {
             {w.upcoming ? (
               <span className="winner-upcoming-pill">Revealing Soon</span>
             ) : (
-              <Link
+              <TransitionLink
                 href={`/books/${w.book.slug}`}
                 className="winner-upcoming-pill"
                 style={{ background: "#ffd24a", color: "#111111" }}
               >
                 View Winner
-              </Link>
+              </TransitionLink>
             )}
             <h3>{w.title}</h3>
             <p>{w.author}</p>
@@ -139,61 +139,72 @@ export function ClubExclusivesStage({
         }
       >
         <GooglyEyesSticker className="spotlight-eyes" />
-        <div className="spotlight-left">
-          <p className="spotlight-quote">{activeSpot.quote}</p>
-          <span className="spotlight-sparkle" aria-hidden="true">
-            ✦
-          </span>
-        </div>
-
-        <div
-          className="spotlight-card"
-          style={{
-            backgroundColor: activeSpot.book.cardBg,
-            color: activeSpot.book.cardText,
-          }}
-        >
-          <div className="spotlight-cover-wrap">
-            <Cover book={activeSpot.book} />
-            <StarRatingSticker rating={activeSpot.book.rating} label="Reader Rating" />
-          </div>
-          <div className="spotlight-card-body">
-            <div className="tag-row">
-              {activeSpot.book.genres.map((g) => {
-                const c = genreColors[g] ?? { bg: "#111", text: "#fff" };
-                return (
-                  <span key={g} style={{ backgroundColor: c.bg, color: c.text }}>
-                    {g}
-                  </span>
-                );
-              })}
-            </div>
-            <h3>
-              <Link href={`/books/${activeSpot.book.slug}`} className="book-title-link">
-                {activeSpot.book.title}
-              </Link>
-            </h3>
-            <p>{activeSpot.book.hook}</p>
-            <button
-              type="button"
-              className={`spotlight-add-btn ${isSpotSelected ? "selected" : ""}`}
-              onClick={() => toggleBook(activeSpot.book.id)}
-            >
-              <span>{isSpotSelected ? "In my box" : "Add to box!"}</span>
-              <span className="spotlight-add-arrow">
-                {isSpotSelected ? <Check size={16} /> : <ArrowRight size={16} />}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeSpot.book.id}
+            className="spotlight-stage-grid"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <div className="spotlight-left">
+              <p className="spotlight-quote">{activeSpot.quote}</p>
+              <span className="spotlight-sparkle" aria-hidden="true">
+                ✦
               </span>
-            </button>
-          </div>
-        </div>
+            </div>
 
-        <div className="spotlight-right">
-          <p className="spotlight-note-script">{activeSpot.note}</p>
-          <div className="spotlight-sticky">
-            <b>Why we picked it</b>
-            <p>{activeSpot.pickNote}</p>
-          </div>
-        </div>
+            <div
+              className="spotlight-card"
+              style={{
+                backgroundColor: activeSpot.book.cardBg,
+                color: activeSpot.book.cardText,
+              }}
+            >
+              <div className="spotlight-cover-wrap">
+                <Cover book={activeSpot.book} />
+                <StarRatingSticker rating={activeSpot.book.rating} label="Reader Rating" />
+              </div>
+              <div className="spotlight-card-body">
+                <div className="tag-row">
+                  {activeSpot.book.genres.map((g) => {
+                    const c = genreColors[g] ?? { bg: "#111", text: "#fff" };
+                    return (
+                      <span key={g} style={{ backgroundColor: c.bg, color: c.text }}>
+                        {g}
+                      </span>
+                    );
+                  })}
+                </div>
+                <h3>
+                  <TransitionLink href={`/books/${activeSpot.book.slug}`} className="book-title-link">
+                    {activeSpot.book.title}
+                  </TransitionLink>
+                </h3>
+                <p>{activeSpot.book.hook}</p>
+                <button
+                  type="button"
+                  className={`spotlight-add-btn ${isSpotSelected ? "selected" : ""}`}
+                  onClick={() => toggleBook(activeSpot.book.id)}
+                >
+                  <span>{isSpotSelected ? "In my box" : "Add to box!"}</span>
+                  <span className="spotlight-add-arrow">
+                    {isSpotSelected ? <Check size={16} /> : <ArrowRight size={16} />}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div className="spotlight-right">
+              <p className="spotlight-note-script">{activeSpot.note}</p>
+              <div className="spotlight-sticky">
+                <b>Why we picked it</b>
+                <p>{activeSpot.pickNote}</p>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <div className="spotlight-nav">

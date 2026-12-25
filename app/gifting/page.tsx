@@ -1,15 +1,16 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Check, Gift, Minus, Plus, Sparkles } from "lucide-react";
+import { Check, Gift, Sparkles } from "lucide-react";
 import { useState } from "react";
 import {
   ConfettiBurst,
   CurvedScrollHeading,
   ReadRiotBoxArt,
+  SoftSectionWaves,
 } from "../components/EditorialArt";
 import {
   BoxShowcaseSection,
+  FaqAccordion,
   SectionHeading,
   SignupSection,
   SplitActionButton,
@@ -24,13 +25,13 @@ export default function GiftingPage() {
   usePageTheme("pale-pink");
   const [region, setRegion] = useState<keyof typeof giftRegions>("USA");
   const [selectedTier, setSelectedTier] = useState<string | null>(null);
-  const [openFaq, setOpenFaq] = useState(0);
 
   const activeRegion = giftRegions[region];
 
   return (
     <main>
       <section className="page-hero page-hero-pink">
+        <SoftSectionWaves color="#f79ff2" />
         <ConfettiBurst />
         <div className="page-hero-inner">
           <p className="hero-script-eyebrow" style={{ justifyContent: "center" }}>
@@ -48,7 +49,7 @@ export default function GiftingPage() {
             </SplitButtonLink>
           </div>
 
-          <div style={{ maxWidth: 270, margin: "34px auto -50px" }}>
+          <div style={{ maxWidth: 245, margin: "28px auto 0" }}>
             <ReadRiotBoxArt />
           </div>
         </div>
@@ -179,38 +180,7 @@ export default function GiftingPage() {
             }
             center
           />
-          <div className="accordion">
-            {giftingFaqs.map((f, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <article key={f.q} className={`faq-item ${isOpen ? "open" : ""}`}>
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaq(isOpen ? -1 : i)}
-                  >
-                    <span className="faq-num">{String(i + 1).padStart(2, "0")}</span>
-                    <b>{f.q}</b>
-                    <span className="faq-toggle-icon" aria-hidden="true">
-                      {isOpen ? <Minus size={18} /> : <Plus size={18} />}
-                    </span>
-                  </button>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.22 }}
-                      >
-                        <p>{f.a}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </article>
-              );
-            })}
-          </div>
+          <FaqAccordion items={giftingFaqs} idPrefix="gifting-faq" />
           <div className="faq-footer-note">
             <SplitButtonLink href="/faq" variant="magenta">
               See all FAQ
