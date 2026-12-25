@@ -21,14 +21,15 @@ export default function PrivacyPolicyPage() {
       <article className="legal-richtext">
         <div className="legal-callout">
           Fictional Demo Placeholder: Read Riot stores your temporary box selections locally in your
-          browser (`localStorage`) for preview convenience and does not transmit form entries to an
-          external backend.
+          browser (<code>localStorage</code>) for preview convenience and does not transmit form
+          entries to an external backend.
         </div>
 
         <h2>1. Local Storage &amp; Box State</h2>
         <p>
-          Your chosen monthly picks (`read-riot-box`) are saved locally inside your browser so your
-          selections stay intact as you explore All Books, book pages, Gifting, Merch, and FAQs.
+          Your chosen monthly picks (<code>read-riot-box</code>) are saved locally inside your
+          browser so your selections stay intact as you explore All Books, book pages, Gifting,
+          Merch, and FAQs.
         </p>
 
         <h2>2. Newsletter &amp; Account Previews</h2>

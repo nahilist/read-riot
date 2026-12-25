@@ -195,6 +195,14 @@ button {
   z-index: 0;
 }
 
+.page-hero .section-waves,
+.book-detail-hero .section-waves {
+  top: auto;
+  bottom: -2px;
+  height: 132px;
+  opacity: 0.72;
+}
+
 /* Signature Split CTA Button (Aardvark visual pattern) */
 .split-btn {
   display: inline-flex;
@@ -3213,7 +3221,7 @@ button {
 
 @media (max-width: 780px) {
   .section {
-    padding: 68px 20px;
+    padding: 52px 20px;
   }
 
   .hero {
@@ -3276,7 +3284,7 @@ button {
   .membership,
   .benefits {
     border-radius: 36px;
-    padding: 60px 20px;
+    padding: 48px 20px;
   }
 
   .membership {
@@ -4094,18 +4102,22 @@ button {
 }
 
 .corner-monogram-btn {
-  width: 52px;
-  height: 52px;
+  width: 54px;
+  height: 54px;
   border-radius: 50%;
-  border: 0;
-  background: transparent;
+  border: 2px solid var(--ink);
+  background: rgba(255, 255, 255, 0.94);
   color: var(--ink);
-  padding: 0;
-  transition: transform 0.25s var(--ease-bounce);
+  padding: 6px;
+  box-shadow: 0 5px 0 var(--ink);
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s var(--ease-bounce), background-color 0.2s;
 }
 
 .corner-monogram-btn:hover {
   transform: scale(1.08) rotate(-4deg);
+  background: var(--pale-yellow);
 }
 
 .corner-popover {
@@ -4466,6 +4478,7 @@ button {
   border-radius: 0 0 64px 64px;
   padding: 136px max(4vw, 24px) 64px;
   position: relative;
+  overflow: hidden;
 }
 
 .sticky-add-bar {
@@ -5000,6 +5013,30 @@ button {
   font-weight: 600;
 }
 
+.legal-richtext code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.9em;
+  font-weight: 700;
+  background: rgba(17, 17, 17, 0.08);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.faq-search-band {
+  max-width: 760px;
+  margin: -30px auto 0;
+  padding: 0 max(4vw, 24px);
+  position: relative;
+  z-index: 4;
+}
+
+.faq-search-band .search {
+  width: 100%;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
 /* Responsive overrides for multi-page routes */
 @media (max-width: 1020px) {
   .box-showcase,
@@ -5108,14 +5145,14 @@ button {
   }
 
   .winners-band {
-    padding: 36px 16px;
+    padding: 30px 16px;
     border-radius: 28px;
   }
 
   .exclusives-section {
     border-radius: 36px;
-    padding: 48px 16px;
-    margin: 32px 10px 0;
+    padding: 40px 16px;
+    margin: 28px 10px 0;
   }
 
   .spotlight-stage {

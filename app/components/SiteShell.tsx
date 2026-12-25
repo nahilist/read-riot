@@ -377,10 +377,10 @@ export function Announcement() {
       <AnimatePresence mode="wait">
         <motion.span
           key={i}
-          initial={{ y: 10, opacity: 0 }}
+          initial={{ y: 6, opacity: 0.65 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -10, opacity: 0 }}
-          transition={{ duration: 0.22 }}
+          exit={{ y: -6, opacity: 0.65 }}
+          transition={{ duration: 0.14 }}
         >
           {messages[i]}
         </motion.span>

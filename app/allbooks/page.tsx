@@ -80,7 +80,7 @@ export default function AllBooksPage() {
                   setQuery("");
                 }}
               >
-                Clear filters <X size={14} />
+                Reset filters <X size={14} />
               </button>
             )}
           </div>
@@ -120,7 +120,7 @@ export default function AllBooksPage() {
               setQuery("");
             }}
           >
-            Show all books
+            Reset filters
           </button>
         </div>
       ) : (

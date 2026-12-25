@@ -1,11 +1,13 @@
 "use client";
 
-import { Check, ChevronDown, Plus, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Plus, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { notFound, useParams } from "next/navigation";
 import { useState } from "react";
 import { SoftSectionWaves, StarRatingSticker } from "../../components/EditorialArt";
 import {
   BookCard,
+  BoxShowcaseSection,
   Cover,
   SectionHeading,
   SignupSection,
@@ -40,6 +42,13 @@ export default function BookDetailPage() {
       <section className="book-detail-hero">
         <SoftSectionWaves color="#f9a220" />
         <div className="book-hero-center" style={{ position: "relative", zIndex: 2 }}>
+          <Link
+            href="/allbooks"
+            className="text-link"
+            style={{ justifyContent: "center", marginBottom: 16 }}
+          >
+            <ArrowLeft size={16} /> Back to All Books
+          </Link>
           <p className="eyebrow" style={{ justifyContent: "center" }}>
             <Sparkles size={15} /> {book.month} · by {book.author}
           </p>
@@ -197,6 +206,7 @@ export default function BookDetailPage() {
         </button>
       </div>
 
+      <BoxShowcaseSection />
       <SignupSection />
     </main>
   );
